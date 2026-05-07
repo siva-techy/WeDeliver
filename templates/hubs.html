@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Hub Management{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🏢 Hub Management</h1>
+        <p>View hub network and move parcels through their route.</p>
+    </div>
+
+    <div class="form-card hub-move-card">
+        <h3>Move Parcel to Next Hub</h3>
+        <p>Advance a parcel to the next hub in its assigned route.</p>
+        <form method="POST" action="{{ url_for('move_next_hub') }}" class="inline-form" id="move-hub-form">
+            <input type="text" name="tracking_id" class="form-input" placeholder="Tracking ID" required pattern="[0-9]+">
+            <button type="submit" class="btn btn-primary" id="move-hub-btn">➡️ Move to Next Hub</button>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="table-header">
+            <h2>Hub Network</h2>
+        </div>
+        {% if hubs %}
+        <div class="table-responsive">
+            <table class="data-table" id="hub-table">
+                <thead>
+                    <tr>
+                        <th>Hub ID</th>
+                        <th>Hub Name</th>
+                        <th>City</th>
+                        <th>Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hub in hubs %}
+                    <tr>
+                        <td><code>{{ hub.hubID }}</code></td>
+                        <td><strong>{{ hub.hubName }}</strong></td>
+                        <td>{{ hub.city }}</td>
+                        <td><span class="badge badge-hub-type">{{ hub.hubType }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">🏗️</span>
+            <p>No hubs configured.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="route-info">
+        <h2>Route Examples</h2>
+        <div class="route-cards">
+            <div class="route-card">
+                <div class="route-title">Chennai → Madurai</div>
+                <div class="route-flow">
+                    <span class="route-node">Chennai Office</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node">Chennai Hub</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node">Trichy Hub</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node">Madurai Hub</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node route-dest">Madurai Office</span>
+                </div>
+                <span class="route-days">~3 days</span>
+            </div>
+            <div class="route-card">
+                <div class="route-title">Chennai → Coimbatore</div>
+                <div class="route-flow">
+                    <span class="route-node">Chennai Office</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node">Chennai Hub</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node">Salem Hub</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node">Coimbatore Hub</span>
+                    <span class="route-arrow">→</span>
+                    <span class="route-node route-dest">Coimbatore Office</span>
+                </div>
+                <span class="route-days">~4 days</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

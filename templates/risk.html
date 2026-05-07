@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Risk Score — #{{ tracking_id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🛡️ Risk Assessment</h1>
+        <p>Parcel #{{ tracking_id }}</p>
+    </div>
+
+    <div class="risk-card">
+        <div class="risk-gauge">
+            <div class="risk-level risk-{{ kv.get('RISK','Low') | lower }}">
+                <span class="risk-score-val">{{ kv.get('SCORE','0') }}</span>
+                <span class="risk-score-label">Risk Score</span>
+            </div>
+            <div class="risk-badge-large">
+                <span class="badge badge-risk badge-risk-{{ kv.get('RISK','low') | lower }}">{{ kv.get('RISK','Low') }} Risk</span>
+            </div>
+        </div>
+        <div class="risk-details">
+            <h3>Risk Factors</h3>
+            <p>{{ kv.get('DETAILS','No risk factors') }}</p>
+        </div>
+        <div class="risk-actions">
+            <a href="{{ url_for('track_result', tracking_id=tracking_id) }}" class="btn btn-primary">← Back to Tracking</a>
+            <a href="{{ url_for('fraud_alerts') }}" class="btn btn-danger">🚨 View Fraud Alerts</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

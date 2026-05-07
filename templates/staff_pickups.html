@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Pickup Management — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">📥 Pickup Management</h1>
+    <p class="page-subtitle">View and assign agents to customer pickup requests.</p>
+
+    {% if pickups %}
+    <div class="card" style="padding: 24px; margin-bottom: 24px;">
+        <h3 style="margin-bottom: 16px;">Pending Pickups ({{ pickups|length }})</h3>
+        <div class="table-wrapper">
+            <table class="data-table" id="staff-pickups-table">
+                <thead>
+                    <tr>
+                        <th>Pickup ID</th>
+                        <th>Tracking</th>
+                        <th>Customer</th>
+                        <th>Address</th>
+                        <th>City</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Assigned Agent</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pickups %}
+                    <tr>
+                        <td>{{ p.pickupID }}</td>
+                        <td><a href="{{ url_for('track_result', tracking_id=p.trackingID) }}">{{ p.trackingID }}</a></td>
+                        <td>{{ p.customerID }}</td>
+                        <td>{{ p.address }}</td>
+                        <td>{{ p.city }}</td>
+                        <td>{{ p.scheduledDate }}</td>
+                        <td><span class="status-badge status-{{ p.status|lower|replace(' ', '-') }}">{{ p.status }}</span></td>
+                        <td>{{ p.agent if p.agent != 'NONE' else '—' }}</td>
+                        <td>
+                            {% if p.agent == 'NONE' %}
+                            <form method="POST" action="{{ url_for('staff_assign_agent') }}" style="display: flex; gap: 6px; align-items: center;">
+                                <input type="hidden" name="pickupID" value="{{ p.pickupID }}">
+                                <select name="agentID" class="form-input" required style="min-width: 140px; font-size: .8rem;">
+                                    <option value="">Agent</option>
+                                    {% for a in agents %}
+                                    <option value="{{ a.agentID }}">{{ a.name }} ({{ a.agentID }})</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary" style="font-size: .8rem; padding: 6px 12px;">Assign</button>
+                            </form>
+                            {% else %}
+                            <span style="color: var(--success);">Assigned ✓</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="padding: 24px;">
+        <p style="color: var(--text-light);">No pending pickup requests.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

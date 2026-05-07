@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="success-page">
+        <div class="success-card">
+            <div class="success-icon">✅</div>
+            <h1>Payment Successful!</h1>
+            <p>Your payment has been processed and the parcel status has been updated.</p>
+            {% if parcel %}
+            <div class="success-details">
+                <div class="pay-row"><span>Tracking ID</span><span>{{ parcel.trackingID }}</span></div>
+                <div class="pay-row"><span>Status</span><span class="badge badge-status badge-payment-completed">{{ parcel.status }}</span></div>
+                <div class="pay-row"><span>Payment</span><span class="badge badge-status badge-delivered">{{ parcel.paymentStatus }}</span></div>
+            </div>
+            {% endif %}
+            <div class="success-actions">
+                <a href="{{ url_for('track_result', tracking_id=tracking_id) }}" class="btn btn-primary">Track Parcel</a>
+                <a href="{{ url_for('qr_page', tracking_id=tracking_id) }}" class="btn btn-accent">View QR Code</a>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline">Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

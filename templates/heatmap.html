@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Delivery Heatmap{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🗺️ Delivery Heatmap</h1>
+        <p>Delivery density and success rate by destination</p>
+    </div>
+
+    {% if heat_data %}
+    <div class="heatmap-grid">
+        {% for item in heat_data %}
+        <div class="heatmap-card {% if item.failed > 0 %}heat-warn{% elif item.delivered == item.total %}heat-good{% else %}heat-neutral{% endif %}">
+            <div class="heat-header">
+                <h3>{{ item.location }}</h3>
+                <span class="heat-total">{{ item.total }} parcels</span>
+            </div>
+            <div class="heat-bars">
+                <div class="heat-bar-row">
+                    <span class="heat-label">Delivered</span>
+                    <div class="heat-bar-track">
+                        <div class="heat-bar heat-bar-delivered" style="width: {{ (item.delivered / item.total * 100) if item.total > 0 else 0 }}%"></div>
+                    </div>
+                    <span class="heat-count">{{ item.delivered }}</span>
+                </div>
+                <div class="heat-bar-row">
+                    <span class="heat-label">Failed</span>
+                    <div class="heat-bar-track">
+                        <div class="heat-bar heat-bar-failed" style="width: {{ (item.failed / item.total * 100) if item.total > 0 else 0 }}%"></div>
+                    </div>
+                    <span class="heat-count">{{ item.failed }}</span>
+                </div>
+                <div class="heat-bar-row">
+                    <span class="heat-label">In Transit</span>
+                    <div class="heat-bar-track">
+                        <div class="heat-bar heat-bar-transit" style="width: {{ ((item.total - item.delivered - item.failed) / item.total * 100) if item.total > 0 else 0 }}%"></div>
+                    </div>
+                    <span class="heat-count">{{ item.total - item.delivered - item.failed }}</span>
+                </div>
+            </div>
+            <div class="heat-rate">
+                {% set rate = (item.delivered / item.total * 100) if item.total > 0 else 0 %}
+                <span class="heat-rate-value {% if rate >= 80 %}rate-good{% elif rate >= 50 %}rate-ok{% else %}rate-bad{% endif %}">{{ "%.0f" % rate }}%</span>
+                <span class="heat-rate-label">Success Rate</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon">🗺️</span><p>No delivery data available yet.</p></div>
+    {% endif %}
+
+    <div class="form-actions" style="margin-top:24px;">
+        <a href="{{ url_for('analytics') }}" class="btn btn-primary">← Back to Analytics</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Payment — #{{ tracking_id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>💳 Payment</h1>
+        <p>Complete payment for Parcel #{{ tracking_id }}</p>
+    </div>
+
+    <div class="payment-layout">
+        <div class="form-card payment-summary-card">
+            <h3>Order Summary</h3>
+            <div class="payment-details">
+                <div class="pay-row"><span>Sender</span><span>{{ kv.get('SENDER', '') }}</span></div>
+                <div class="pay-row"><span>Receiver</span><span>{{ kv.get('RECEIVER', '') }}</span></div>
+                <div class="pay-row"><span>Route</span><span>{{ kv.get('SOURCE', '') }} → {{ kv.get('DEST', '') }}</span></div>
+                <div class="pay-row"><span>Type</span><span>{{ kv.get('TYPE', '') }}</span></div>
+                <div class="pay-row"><span>Weight</span><span>{{ kv.get('WEIGHT', '') }} kg</span></div>
+                <div class="pay-row"><span>Priority</span><span>{{ kv.get('PRIORITY', '') }}</span></div>
+                <div class="pay-divider"></div>
+                <div class="pay-row pay-total"><span>Total Charge</span><span>₹ {{ kv.get('CHARGE', '0') }}</span></div>
+            </div>
+        </div>
+
+        <div class="form-card payment-action-card">
+            <h3>Pay Now</h3>
+            <p>Secure payment powered by Razorpay</p>
+            <div class="pay-amount-display">₹ {{ kv.get('CHARGE', '0') }}</div>
+            <button class="btn btn-primary btn-lg btn-full" id="pay-btn" onclick="initiatePayment()">
+                💳 Pay ₹ {{ kv.get('CHARGE', '0') }}
+            </button>
+            <p class="pay-note">By paying, you agree to WeDeliver's terms of service.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if rzp_key %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endif %}
+<script>
+function initiatePayment() {
+    const btn = document.getElementById('pay-btn');
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+
+    // Create order via Flask
+    const formData = new FormData();
+    formData.append('tracking_id', '{{ tracking_id }}');
+    formData.append('amount', '{{ kv.get("CHARGE", "0") }}');
+
+    fetch('/create-razorpay-order', { method: 'POST', body: formData })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) {
+            alert('Order creation failed: ' + (data.error || 'Unknown'));
+            btn.disabled = false;
+            btn.textContent = 'Pay ₹ {{ kv.get("CHARGE", "0") }}';
+            return;
+        }
+
+        if (data.simulated) {
+            // Simulated payment — direct success
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/payment-success';
+            const fields = {
+                tracking_id: '{{ tracking_id }}',
+                razorpay_order_id: data.order_id,
+                razorpay_payment_id: 'sim_pay_{{ tracking_id }}',
+                razorpay_signature: '',
+                amount: '{{ kv.get("CHARGE", "0") }}'
+            };
+            for (const [k, v] of Object.entries(fields)) {
+                const input = document.createElement('input');
+                input.type = 'hidden'; input.name = k; input.value = v;
+                form.appendChild(input);
+            }
+            document.body.appendChild(form);
+            form.submit();
+            return;
+        }
+
+        // Real Razorpay checkout
+        const options = {
+            key: data.key,
+            amount: data.amount,
+            currency: 'INR',
+            name: 'WeDeliver',
+            description: 'Parcel #{{ tracking_id }}',
+            order_id: data.order_id,
+            handler: function(response) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/payment-success';
+                const fields = {
+                    tracking_id: '{{ tracking_id }}',
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                    amount: '{{ kv.get("CHARGE", "0") }}'
+                };
+                for (const [k, v] of Object.entries(fields)) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden'; input.name = k; input.value = v;
+                    form.appendChild(input);
+                }
+                document.body.appendChild(form);
+                form.submit();
+            }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+    })
+    .catch(err => {
+        alert('Payment error: ' + err);
+        btn.disabled = false;
+        btn.textContent = 'Pay ₹ {{ kv.get("CHARGE", "0") }}';
+    });
+}
+</script>
+{% endblock %}

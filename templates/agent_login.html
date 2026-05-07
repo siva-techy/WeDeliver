@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Agent Login — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-icon">🏍️</div>
+    <h1>Agent Dashboard</h1>
+    <p class="auth-subtitle">Login to manage pickups, deliveries, and hub handoffs.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('agent_login') }}" id="agentLoginForm">
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="10 digit registered mobile" required pattern="[0-9]{10}" maxlength="10">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" id="agentLoginBtn">Login</button>
+    </form>
+
+    <div class="auth-divider"></div>
+
+    <p class="auth-footer">
+      <a href="{{ url_for('index') }}">← Back to Home</a>
+    </p>
+
+    <div class="auth-hint">
+      <span>Demo: <code>9988776655</code> / <code>agent123</code></span>
+    </div>
+  </div>
+</div>
+{% endblock %}

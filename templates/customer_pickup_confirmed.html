@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Pickup Confirmed — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 40px auto;">
+    <div class="card" style="padding: 40px; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 16px;">✅</div>
+        <h1 style="margin-bottom: 8px;">Pickup Booked!</h1>
+        <p class="page-subtitle" style="margin-bottom: 24px;">Our agent will arrive at your doorstep.</p>
+
+        <div style="background: #FEF3C7; border-radius: var(--radius-sm); padding: 16px; margin-bottom: 24px; border: 1px solid #F59E0B;">
+            <p style="font-weight: 700; font-size: 1.1rem; margin-bottom: 4px;">Your Pickup OTP</p>
+            <p style="font-size: 2rem; font-weight: 800; letter-spacing: 6px; color: #92400E;">{{ otp }}</p>
+            <p style="font-size: .8rem; color: #92400E;">Share this OTP <strong>only</strong> with the WeDeliver agent at pickup.</p>
+        </div>
+
+        <div class="detail-grid" style="text-align: left; gap: 12px;">
+            <div class="detail-item">
+                <span class="detail-label">Tracking ID</span>
+                <span class="detail-value"><a href="{{ url_for('track_result', tracking_id=tracking_id) }}">{{ tracking_id }}</a></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Pickup ID</span>
+                <span class="detail-value">{{ pickup_id }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Expected Delivery</span>
+                <span class="detail-value">{{ expected_date }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Status</span>
+                <span class="status-badge status-booked">Pickup Requested</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 28px; display: flex; gap: 12px; justify-content: center;">
+            <a href="{{ url_for('customer_dashboard') }}" class="btn btn-primary">My Orders</a>
+            <a href="{{ url_for('track_result', tracking_id=tracking_id) }}" class="btn btn-secondary">Track Parcel</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero" id="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">📦 Parcel Dispatch & Tracking</div>
+        <h1 class="hero-title">Smart Dispatch,<br><span class="gradient-text">Safer Delivery</span></h1>
+        <p class="hero-subtitle">Track your parcel in real-time with our advanced dispatch system. Enter your tracking ID below to get started.</p>
+
+        <form action="{{ url_for('track_post') }}" method="POST" class="track-form" id="track-form">
+            <div class="track-input-group">
+                <input type="text" name="tracking_id" id="tracking-input" placeholder="Enter Tracking ID (e.g. 100001)"
+                       class="track-input" required pattern="[0-9]+" title="Tracking ID must be numeric">
+                <button type="submit" class="btn btn-primary btn-track" id="track-btn">
+                    <span>Track Parcel</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </div>
+        </form>
+
+        <!-- v2: Login option cards -->
+        {% if not session.get('role') %}
+        <div class="login-cards" id="login-cards">
+            <a href="{{ url_for('customer_login') }}" class="login-card" id="card-customer">
+                <span class="login-card-icon">🛒</span>
+                <span class="login-card-title">Customer Portal</span>
+                <span class="login-card-desc">Book pickups & track orders</span>
+            </a>
+            <a href="{{ url_for('agent_login') }}" class="login-card" id="card-agent">
+                <span class="login-card-icon">🏍️</span>
+                <span class="login-card-title">Delivery Agent</span>
+                <span class="login-card-desc">Manage pickups & deliveries</span>
+            </a>
+            <a href="{{ url_for('login') }}" class="login-card" id="card-staff">
+                <span class="login-card-icon">🏢</span>
+                <span class="login-card-title">Staff / Admin</span>
+                <span class="login-card-desc">Operations & analytics</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="features" id="features-section">
+    <div class="container">
+        <h2 class="section-title">Why WeDeliver?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>Real-Time Tracking</h3>
+                <p>Track your parcel at every hub with our comprehensive timeline view and status badges.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚀</div>
+                <h3>Priority Dispatch</h3>
+                <p>Emergency and express parcels are automatically prioritized in our smart dispatch queue.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏢</div>
+                <h3>Multi-Hub Routing</h3>
+                <p>Parcels move through regional, sorting, and destination hubs with full visibility.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>SMS Notifications</h3>
+                <p>Get notified at every milestone — booking, dispatch, delivery, and more.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Risk Assessment</h3>
+                <p>Every parcel is scored for delivery risk based on address quality and history.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Smart Analytics</h3>
+                <p>Location-wise, date-wise delivery insights with fraud detection capabilities.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

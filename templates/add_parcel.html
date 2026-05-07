@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Book Parcel{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>➕ Book New Parcel</h1>
+        <p>Fill in sender and receiver details to book a parcel.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_parcel') }}" class="booking-form" id="booking-form">
+        <div class="form-section">
+            <h2 class="form-section-title">📤 Sender Details</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="senderName">Full Name *</label>
+                    <input type="text" name="senderName" id="senderName" class="form-input" placeholder="Enter sender's full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="senderPhone">Phone Number *</label>
+                    <input type="tel" name="senderPhone" id="senderPhone" class="form-input" placeholder="10-digit phone" required pattern="[0-9]{10}" title="Must be 10 digits">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="senderAddress">Full Address *</label>
+                <textarea name="senderAddress" id="senderAddress" class="form-input form-textarea" placeholder="Enter complete address (min 15 characters)" required minlength="15"></textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 class="form-section-title">📥 Receiver Details</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="receiverName">Full Name *</label>
+                    <input type="text" name="receiverName" id="receiverName" class="form-input" placeholder="Enter receiver's full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiverPhone">Phone Number *</label>
+                    <input type="tel" name="receiverPhone" id="receiverPhone" class="form-input" placeholder="10-digit phone" required pattern="[0-9]{10}" title="Must be 10 digits">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="receiverAddress">Full Address *</label>
+                <textarea name="receiverAddress" id="receiverAddress" class="form-input form-textarea" placeholder="Enter complete address (min 15 characters)" required minlength="15"></textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2 class="form-section-title">📦 Parcel Details</h2>
+            <div class="form-row form-row-3">
+                <div class="form-group">
+                    <label for="sourceOffice">Source Office *</label>
+                    <select name="sourceOffice" id="sourceOffice" class="form-input form-select" required>
+                        <option value="">Select source</option>
+                        {% for office in offices %}
+                        <option value="{{ office }}">{{ office }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="destinationOffice">Destination Office *</label>
+                    <select name="destinationOffice" id="destinationOffice" class="form-input form-select" required>
+                        <option value="">Select destination</option>
+                        {% for office in offices %}
+                        <option value="{{ office }}">{{ office }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="parcelType">Parcel Type *</label>
+                    <select name="parcelType" id="parcelType" class="form-input form-select" required>
+                        <option value="Normal">Normal</option>
+                        <option value="Fragile">Fragile</option>
+                        <option value="Medical">Medical</option>
+                        <option value="Document">Document</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="weight">Weight (kg) *</label>
+                    <input type="number" name="weight" id="weight" class="form-input" placeholder="e.g. 2.5" required min="0.1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="priority">Priority *</label>
+                    <select name="priority" id="priority" class="form-input form-select" required>
+                        <option value="Normal">Normal</option>
+                        <option value="Express">Express</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="book-btn">
+                <span>📦 Book Parcel</span>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}My Orders — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="welcome-bar">
+    <h2>👋 Welcome back, {{ customer_name }}!</h2>
+    <p>Manage your orders, book pickups, and track deliveries.</p>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-number">{{ orders|length }}</div>
+        <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-number">{{ orders|selectattr('status', 'equalto', 'Delivered')|list|length }}</div>
+        <div class="stat-label">Delivered</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">📥</div>
+        <div class="stat-number">{{ pickups|length }}</div>
+        <div class="stat-label">Pickups</div>
+    </div>
+</div>
+
+<div class="quick-actions" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px;">
+    <a href="{{ url_for('customer_book_pickup') }}" class="btn btn-primary" id="btn-book-pickup">🚚 Book a Pickup</a>
+    <form action="{{ url_for('track_post') }}" method="POST" style="display: flex; gap: 8px;">
+        <input type="text" name="tracking_id" placeholder="Tracking ID" class="form-input" required pattern="[0-9]+" style="max-width: 200px;">
+        <button type="submit" class="btn btn-secondary">Track</button>
+    </form>
+</div>
+
+{% if pickups %}
+<div class="card" style="padding: 24px; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 16px;">📥 Active Pickups</h3>
+    <div class="table-wrapper">
+        <table class="data-table" id="pickups-table">
+            <thead>
+                <tr>
+                    <th>Pickup ID</th>
+                    <th>Tracking</th>
+                    <th>Address</th>
+                    <th>Date</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th>OTP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pickups %}
+                <tr>
+                    <td>{{ p.pickupID }}</td>
+                    <td><a href="{{ url_for('track_result', tracking_id=p.trackingID) }}">{{ p.trackingID }}</a></td>
+                    <td>{{ p.address }}, {{ p.city }}</td>
+                    <td>{{ p.scheduledDate }}</td>
+                    <td>{{ p.slot }}</td>
+                    <td><span class="status-badge status-{{ p.status|lower|replace(' ', '-') }}">{{ p.status }}</span></td>
+                    <td>
+                        <span class="otp-blur" onclick="this.classList.toggle('revealed')" title="Click to reveal">{{ p.otp }}</span>
+                        <div class="otp-hint">Click to reveal</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="card" style="padding: 24px;">
+    <h3 style="margin-bottom: 16px;">📋 Order History</h3>
+    {% if orders %}
+    {% for o in orders %}
+    <div class="card" style="padding: 20px; margin-bottom: 16px; border: 1px solid var(--border);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+                <strong><a href="{{ url_for('track_result', tracking_id=o.trackingID) }}">#{{ o.trackingID }}</a></strong>
+                <span style="color: var(--text-light); margin-left: 8px;">→ {{ o.receiverName }}, {{ o.destinationOffice }}</span>
+            </div>
+            <span class="status-badge status-{{ o.status|lower|replace(' ', '-') }}">{{ o.status }}</span>
+        </div>
+
+        <!-- Progress Stepper -->
+        {% set status_order = ['Pickup Requested', 'Pickup Assigned', 'Collected from Customer', 'Moved to Source Hub', 'Reached Regional Hub', 'Out for Delivery', 'Delivered'] %}
+        {% set current_idx = -1 %}
+        {% for s in status_order %}
+            {% if s == o.status %}{% set current_idx = loop.index0 %}{% endif %}
+        {% endfor %}
+        <div class="progress-stepper">
+            {% for s in ['Booked', 'Collected', 'Hub', 'In Transit', 'Out', 'Delivered'] %}
+            {% set idx = loop.index0 %}
+            <div class="step {% if o.status == 'Delivered' or (idx < status_order|length and status_order[idx] is defined and status_order.index(o.status) > idx if o.status in status_order else false) %}completed{% elif idx == (status_order.index(o.status) if o.status in status_order else 0) %}active{% endif %}">
+                <div class="step-circle">
+                    {% if o.status == 'Delivered' and idx == 5 %}✓{% elif o.status == 'Failed Delivery' and idx == 5 %}✗{% else %}{{ idx + 1 }}{% endif %}
+                </div>
+                <span class="step-label">{{ s }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="display: flex; gap: 16px; font-size: .8rem; color: var(--text-light);">
+            <span>📦 {{ o.parcelType }} • {{ o.weight }}kg</span>
+            <span>📅 Booked: {{ o.bookingDate }}</span>
+            {% if o.status == 'Delivered' %}<span>✅ Delivered: {{ o.deliveryDate }}</span>{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="color: var(--text-light);">No orders yet. Book a pickup to get started!</p>
+    {% endif %}
+</div>
+{% endblock %}

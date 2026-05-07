@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}QR Code — #{{ tracking_id }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="qr-page">
+        <div class="qr-card">
+            <h1>📱 QR Code</h1>
+            <p>Scan to track Parcel #{{ tracking_id }}</p>
+            <div id="qr-code" class="qr-display"></div>
+            <p class="qr-url">{{ qr_text }}</p>
+            <div class="qr-actions">
+                <a href="{{ url_for('track_result', tracking_id=tracking_id) }}" class="btn btn-primary">← Back to Tracking</a>
+                <button class="btn btn-accent" onclick="printQR()">🖨️ Print QR</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    new QRCode(document.getElementById("qr-code"), {
+        text: "{{ qr_text }}",
+        width: 256,
+        height: 256,
+        colorDark: "#0F172A",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+});
+function printQR() {
+    const qrEl = document.getElementById('qr-code');
+    const win = window.open('', '', 'width=400,height=500');
+    win.document.write('<html><head><title>QR #{{ tracking_id }}</title></head><body style="text-align:center;padding:40px;">');
+    win.document.write('<h2>WeDeliver — Parcel #{{ tracking_id }}</h2>');
+    win.document.write(qrEl.innerHTML);
+    win.document.write('<p>{{ qr_text }}</p></body></html>');
+    win.document.close();
+    win.print();
+}
+</script>
+{% endblock %}

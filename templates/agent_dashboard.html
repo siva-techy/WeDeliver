@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Agent Dashboard — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="welcome-bar" style="border-left-color: #059669;">
+    <h2>🏍️ Agent Dashboard — {{ agent_name }}</h2>
+    <p>Manage your pickups, deliveries, and hub handoffs. Agent ID: <code>{{ agent_id }}</code></p>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 24px;">
+    <div class="stat-card">
+        <div class="stat-icon">📥</div>
+        <div class="stat-number">{{ pickups|length }}</div>
+        <div class="stat-label">Pending Pickups</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">🚚</div>
+        <div class="stat-number">{{ deliveries|length }}</div>
+        <div class="stat-label">Active Deliveries</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-number">{{ total_delivered }}</div>
+        <div class="stat-label">Total Delivered</div>
+    </div>
+</div>
+
+{% if pickups %}
+<div class="card" style="padding: 24px; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 16px;">📥 Assigned Pickups</h3>
+    <div class="table-wrapper">
+        <table class="data-table" id="agent-pickups-table">
+            <thead>
+                <tr>
+                    <th>Pickup ID</th>
+                    <th>Tracking</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>Date</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pickups %}
+                <tr>
+                    <td>{{ p.pickupID }}</td>
+                    <td>{{ p.trackingID }}</td>
+                    <td>{{ p.address }}</td>
+                    <td>{{ p.city }}</td>
+                    <td>{{ p.scheduledDate }}</td>
+                    <td>{{ p.slot }}</td>
+                    <td><span class="status-badge status-transit">{{ p.status }}</span></td>
+                    <td>
+                        {% if p.status == 'Assigned' %}
+                        <a href="{{ url_for('agent_confirm_pickup', pickup_id=p.pickupID) }}" class="btn btn-primary" style="font-size: .8rem; padding: 6px 12px;">Confirm OTP</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card" style="padding: 24px; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 8px;">📥 No Pending Pickups</h3>
+    <p style="color: var(--text-light);">Pickups will appear here once assigned by staff.</p>
+</div>
+{% endif %}
+
+{% if deliveries %}
+<div class="card" style="padding: 24px; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 16px;">🚚 Active Deliveries</h3>
+    <div class="table-wrapper">
+        <table class="data-table" id="agent-deliveries-table">
+            <thead>
+                <tr>
+                    <th>Assignment</th>
+                    <th>Tracking</th>
+                    <th>Receiver</th>
+                    <th>Address</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in deliveries %}
+                <tr>
+                    <td>{{ d.assignmentID }}</td>
+                    <td>{{ d.trackingID }}</td>
+                    <td>{{ d.receiverName }}</td>
+                    <td>{{ d.receiverAddress }}</td>
+                    <td>{{ d.receiverPhone }}</td>
+                    <td><span class="status-badge status-transit">{{ d.status }}</span></td>
+                    <td style="display: flex; gap: 6px;">
+                        <form method="POST" action="{{ url_for('agent_mark_delivered', tracking_id=d.trackingID) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-primary" style="font-size: .8rem; padding: 6px 12px;">✅ Delivered</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('agent_mark_failed', tracking_id=d.trackingID) }}" style="display:inline;">
+                            <input type="hidden" name="reason" value="Customer not available">
+                            <button type="submit" class="btn btn-secondary" style="font-size: .8rem; padding: 6px 12px;">❌ Failed</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card" style="padding: 24px; margin-bottom: 24px;">
+    <h3 style="margin-bottom: 8px;">🚚 No Active Deliveries</h3>
+    <p style="color: var(--text-light);">Delivery assignments will appear here once assigned.</p>
+</div>
+{% endif %}
+
+<!-- Hub Handoff Section -->
+<div class="card" style="padding: 24px;">
+    <h3 style="margin-bottom: 16px;">🏢 Hub Handoff</h3>
+    <p style="color: var(--text-light); margin-bottom: 16px;">Hand over a collected parcel to a hub.</p>
+    <form method="POST" action="{{ url_for('agent_hub_handoff') }}" class="inline-form" id="handoffForm">
+        <input type="text" name="trackingID" class="form-input" placeholder="Tracking ID" required pattern="[0-9]+" style="max-width: 180px;">
+        <select name="hubName" class="form-input" required style="max-width: 200px;">
+            <option value="">Select Hub</option>
+            <option value="Chennai Hub">Chennai Hub</option>
+            <option value="Mumbai Hub">Mumbai Hub</option>
+            <option value="Delhi Hub">Delhi Hub</option>
+            <option value="Bangalore Hub">Bangalore Hub</option>
+            <option value="Hyderabad Hub">Hyderabad Hub</option>
+            <option value="Kolkata Hub">Kolkata Hub</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Hand Off</button>
+    </form>
+</div>
+{% endblock %}

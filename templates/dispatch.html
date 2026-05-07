@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Dispatch Queue{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🚚 Dispatch Queue</h1>
+        <p>Manage parcels waiting for dispatch. Higher priority parcels are processed first.</p>
+    </div>
+
+    <div class="dispatch-controls">
+        <div class="form-card dispatch-add-card">
+            <h3>Add to Dispatch Queue</h3>
+            <form method="POST" action="{{ url_for('dispatch_add') }}" class="inline-form" id="dispatch-add-form">
+                <input type="text" name="tracking_id" class="form-input" placeholder="Tracking ID" required pattern="[0-9]+">
+                <button type="submit" class="btn btn-primary" id="dispatch-add-btn">Add to Queue</button>
+            </form>
+        </div>
+
+        <div class="form-card dispatch-process-card">
+            <h3>Process Next Parcel</h3>
+            <p>Processes the highest-priority parcel in the queue.</p>
+            <form method="POST" action="{{ url_for('dispatch_process') }}" id="dispatch-process-form">
+                <button type="submit" class="btn btn-accent" id="dispatch-process-btn">⚡ Process Next</button>
+            </form>
+        </div>
+
+        <div class="form-card dispatch-fail-card">
+            <h3>Record Failed Delivery</h3>
+            <form method="POST" action="{{ url_for('record_failed') }}" class="inline-form" id="failed-form">
+                <input type="text" name="tracking_id" class="form-input" placeholder="Tracking ID" required pattern="[0-9]+">
+                <input type="text" name="reason" class="form-input" placeholder="Reason for failure" required>
+                <button type="submit" class="btn btn-danger" id="failed-btn">Record Failure</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-header">
+            <h2>Current Queue ({{ count }} parcels)</h2>
+        </div>
+        {% if queue %}
+        <div class="table-responsive">
+            <table class="data-table" id="dispatch-table">
+                <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Priority</th>
+                        <th>Current Hub</th>
+                        <th>Next Hub</th>
+                        <th>Queued Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in queue %}
+                    <tr>
+                        <td><a href="{{ url_for('track_result', tracking_id=item.trackingID) }}" class="table-link">{{ item.trackingID }}</a></td>
+                        <td>
+                            <span class="badge badge-priority badge-pri-{{ item.priority }}">
+                                {% if item.priority == '1' %}🔴 Emergency
+                                {% elif item.priority == '2' %}🟠 Express
+                                {% elif item.priority == '3' %}🟡 Fragile
+                                {% else %}🟢 Normal{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ item.currentHub }}</td>
+                        <td>{{ item.nextHub }}</td>
+                        <td>{{ item.queuedDate }}</td>
+                        <td><span class="badge badge-queue">{{ item.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">📭</span>
+            <p>Dispatch queue is empty. Add parcels to start processing.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

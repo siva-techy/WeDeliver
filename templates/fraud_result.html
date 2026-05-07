@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Fraud Check — {{ phone }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🔍 Fraud Analysis Result</h1>
+        <p>Phone: {{ phone }}</p>
+    </div>
+
+    <div class="fraud-result-card">
+        <div class="fraud-gauge">
+            <div class="risk-level risk-{% if 'High' in kv.get('SUSPICION','') %}high{% elif 'Medium' in kv.get('SUSPICION','') %}medium{% else %}low{% endif %}">
+                <span class="risk-score-val">{{ kv.get('SCORE','0') }}</span>
+                <span class="risk-score-label">Suspicion Score</span>
+            </div>
+            <div class="risk-badge-large">
+                <span class="badge {% if 'High' in kv.get('SUSPICION','') %}badge-risk-high{% elif 'Medium' in kv.get('SUSPICION','') %}badge-risk-medium{% else %}badge-risk-low{% endif %}">
+                    {{ kv.get('SUSPICION','Low Suspicion') }}
+                </span>
+            </div>
+        </div>
+
+        <div class="fraud-stats">
+            <div class="fraud-stat"><span class="fraud-stat-val">{{ kv.get('TOTAL_SENT','0') }}</span><span class="fraud-stat-label">Total Parcels Sent</span></div>
+            <div class="fraud-stat"><span class="fraud-stat-val">{{ kv.get('TODAY_COUNT','0') }}</span><span class="fraud-stat-label">Sent Today</span></div>
+            <div class="fraud-stat"><span class="fraud-stat-val">{{ kv.get('UNIQUE_RECEIVERS','0') }}</span><span class="fraud-stat-label">Unique Receivers</span></div>
+            <div class="fraud-stat"><span class="fraud-stat-val">{{ kv.get('FAILED','0') }}</span><span class="fraud-stat-label">Failed Deliveries</span></div>
+        </div>
+
+        <div class="risk-details">
+            <h3>Findings</h3>
+            <p>{{ kv.get('REASON','No suspicious patterns detected.') }}</p>
+        </div>
+
+        <div class="risk-actions">
+            <a href="{{ url_for('fraud_alerts') }}" class="btn btn-primary">← Back to Fraud Alerts</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

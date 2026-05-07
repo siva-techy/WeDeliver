@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Update Status{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🔄 Update Parcel Status</h1>
+        <p>Update the delivery status of a parcel.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('update_status') }}" class="status-form" id="status-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tracking_id">Tracking ID *</label>
+                    <input type="text" name="tracking_id" id="tracking_id" class="form-input" placeholder="Enter tracking ID" required pattern="[0-9]+" title="Must be numeric">
+                </div>
+                <div class="form-group">
+                    <label for="status">New Status *</label>
+                    <select name="status" id="status" class="form-input form-select" required>
+                        <option value="">Select status</option>
+                        {% for s in statuses %}
+                        <option value="{{ s }}">{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="location">Location / Hub</label>
+                <input type="text" name="location" id="location" class="form-input" placeholder="Current location or hub name">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="update-status-btn">Update Status</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

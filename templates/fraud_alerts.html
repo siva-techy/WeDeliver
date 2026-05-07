@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Fraud Alerts{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🚨 Fraud Alerts</h1>
+        <p>Suspicious sender activity detected by the system</p>
+    </div>
+
+    <div class="form-card">
+        <h3>🔍 Check Sender Phone</h3>
+        <p>Enter a sender's phone number to run fraud detection analysis.</p>
+        <form method="POST" action="{{ url_for('fraud_check') }}" class="inline-form" id="fraud-check-form">
+            <input type="tel" name="phone" class="form-input" placeholder="10-digit phone" required pattern="[0-9]{10}">
+            <button type="submit" class="btn btn-danger" id="fraud-check-btn">🔍 Analyze</button>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <div class="table-header">
+            <h2>Alert History ({{ count }} alerts)</h2>
+        </div>
+        {% if alerts %}
+        <div class="table-responsive">
+            <table class="data-table" id="fraud-table">
+                <thead>
+                    <tr>
+                        <th>Alert ID</th>
+                        <th>Phone</th>
+                        <th>Reason</th>
+                        <th>Level</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in alerts %}
+                    <tr>
+                        <td><code>{{ a.alertID }}</code></td>
+                        <td>{{ a.phone }}</td>
+                        <td class="fraud-reason">{{ a.reason }}</td>
+                        <td>
+                            <span class="badge {% if 'High' in a.level %}badge-risk-high{% elif 'Medium' in a.level %}badge-risk-medium{% else %}badge-risk-low{% endif %}">
+                                {{ a.level }}
+                            </span>
+                        </td>
+                        <td>{{ a.date }}</td>
+                        <td>{{ a.action }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><span class="empty-icon">✅</span><p>No fraud alerts. All clear!</p></div>
+        {% endif %}
+    </div>
+
+    <div class="form-actions" style="margin-top:16px;">
+        <a href="{{ url_for('analytics') }}" class="btn btn-primary">← Back to Analytics</a>
+    </div>
+</div>
+{% endblock %}

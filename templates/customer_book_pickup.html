@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Book Pickup — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">🚚 Book a Pickup</h1>
+    <p class="page-subtitle">We'll send an agent to your doorstep to collect your parcel.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('customer_book_pickup') }}" class="form-card" id="pickupForm">
+        <h3 class="form-section-title">📤 Sender Details (Your Info)</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="senderName">Your Name</label>
+                <input type="text" id="senderName" name="senderName" class="form-input"
+                       value="{{ session.get('customer_name', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="senderPhone">Your Phone</label>
+                <input type="tel" id="senderPhone" name="senderPhone" class="form-input"
+                       placeholder="10 digit mobile" required pattern="[0-9]{10}" maxlength="10">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="pickupAddress">Pickup Address</label>
+            <input type="text" id="pickupAddress" name="pickupAddress" class="form-input"
+                   placeholder="Full street address for pickup" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="city">City</label>
+                <select id="city" name="city" class="form-input" required>
+                    <option value="">Select City</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Kolkata">Kolkata</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pincode">Pincode</label>
+                <input type="text" id="pincode" name="pincode" class="form-input"
+                       placeholder="6 digit pincode" required pattern="[0-9]{6}" maxlength="6">
+            </div>
+        </div>
+
+        <h3 class="form-section-title" style="margin-top: 24px;">📥 Receiver Details</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="receiverName">Receiver Name</label>
+                <input type="text" id="receiverName" name="receiverName" class="form-input"
+                       placeholder="Full name" required>
+            </div>
+            <div class="form-group">
+                <label for="receiverPhone">Receiver Phone</label>
+                <input type="tel" id="receiverPhone" name="receiverPhone" class="form-input"
+                       placeholder="10 digit mobile" required pattern="[0-9]{10}" maxlength="10">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="receiverAddress">Receiver Address</label>
+            <input type="text" id="receiverAddress" name="receiverAddress" class="form-input"
+                   placeholder="Full delivery address" required>
+        </div>
+
+        <div class="form-group">
+            <label for="destinationOffice">Destination City</label>
+            <select id="destinationOffice" name="destinationOffice" class="form-input" required>
+                <option value="">Select Destination</option>
+                <option value="Chennai Hub">Chennai</option>
+                <option value="Mumbai Hub">Mumbai</option>
+                <option value="Delhi Hub">Delhi</option>
+                <option value="Bangalore Hub">Bangalore</option>
+                <option value="Hyderabad Hub">Hyderabad</option>
+                <option value="Kolkata Hub">Kolkata</option>
+            </select>
+        </div>
+
+        <h3 class="form-section-title" style="margin-top: 24px;">📦 Parcel Details</h3>
+        <div class="form-row-3">
+            <div class="form-group">
+                <label for="parcelType">Type</label>
+                <select id="parcelType" name="parcelType" class="form-input" required>
+                    <option value="Standard">Standard</option>
+                    <option value="Fragile">Fragile</option>
+                    <option value="Document">Document</option>
+                    <option value="Electronics">Electronics</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="weight">Weight (kg)</label>
+                <input type="number" id="weight" name="weight" class="form-input"
+                       step="0.1" min="0.1" max="50" placeholder="e.g. 2.5" required>
+            </div>
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" class="form-input" required>
+                    <option value="Normal">Normal</option>
+                    <option value="Express">Express</option>
+                    <option value="Emergency">Emergency</option>
+                </select>
+            </div>
+        </div>
+
+        <h3 class="form-section-title" style="margin-top: 24px;">📅 Pickup Schedule</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="scheduledDate">Pickup Date</label>
+                <input type="date" id="scheduledDate" name="scheduledDate" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="preferredSlot">Preferred Time Slot</label>
+                <select id="preferredSlot" name="preferredSlot" class="form-input" required>
+                    <option value="Morning 9-12">Morning (9 AM – 12 PM)</option>
+                    <option value="Afternoon 12-3">Afternoon (12 – 3 PM)</option>
+                    <option value="Evening 3-6">Evening (3 – 6 PM)</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="bookPickupBtn" style="margin-top: 20px;">
+            🚀 Book Pickup
+        </button>
+    </form>
+</div>
+
+<script>
+    // Set min date to tomorrow
+    const dateInput = document.getElementById('scheduledDate');
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    dateInput.min = tomorrow.toISOString().split('T')[0];
+    dateInput.value = tomorrow.toISOString().split('T')[0];
+</script>
+{% endblock %}

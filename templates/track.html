@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Track Parcel #{{ parcel.trackingID }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🔍 Parcel Tracking</h1>
+        <p>Tracking ID: <strong>{{ parcel.trackingID }}</strong></p>
+    </div>
+
+    <div class="tracking-layout">
+        <!-- Parcel Info Card -->
+        <div class="track-card">
+            <div class="track-card-header">
+                <h2>Parcel Details</h2>
+                <div class="badge-group">
+                    <span class="badge badge-status badge-{{ parcel.status | replace(' ', '-') | lower }}">{{ parcel.status }}</span>
+                    <span class="badge badge-risk badge-risk-{{ parcel.riskScore | lower }}">{{ parcel.riskScore }} Risk</span>
+                    <span class="badge badge-payment badge-pay-{{ parcel.paymentStatus | lower }}">{{ parcel.paymentStatus }}</span>
+                </div>
+            </div>
+
+            <div class="track-details">
+                <div class="detail-grid">
+                    {% if not is_public %}
+                    <div class="detail-item">
+                        <span class="detail-label">📤 Sender</span>
+                        <span class="detail-value">{{ parcel.senderName }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📥 Receiver</span>
+                        <span class="detail-value">{{ parcel.receiverName }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="detail-item">
+                        <span class="detail-label">🏢 From</span>
+                        <span class="detail-value">{{ parcel.sourceOffice }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🎯 To</span>
+                        <span class="detail-value">{{ parcel.destinationOffice }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📍 Current Hub</span>
+                        <span class="detail-value">{{ parcel.currentHub or 'N/A' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">➡️ Next Hub</span>
+                        <span class="detail-value">{{ parcel.nextHub or 'Final Destination' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📦 Type</span>
+                        <span class="detail-value">{{ parcel.parcelType }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">⚖️ Weight</span>
+                        <span class="detail-value">{{ parcel.weight }} kg</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">🚀 Priority</span>
+                        <span class="detail-value">{{ parcel.priority }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📅 Booked</span>
+                        <span class="detail-value">{{ parcel.bookingDate }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">📅 Expected</span>
+                        <span class="detail-value">{{ parcel.expectedDate }}</span>
+                    </div>
+                    {% if parcel.deliveryDate %}
+                    <div class="detail-item">
+                        <span class="detail-label">✅ Delivered</span>
+                        <span class="detail-value">{{ parcel.deliveryDate }}</span>
+                    </div>
+                    {% endif %}
+                    {% if parcel.failedAttempts != '0' %}
+                    <div class="detail-item">
+                        <span class="detail-label">❌ Failed Attempts</span>
+                        <span class="detail-value">{{ parcel.failedAttempts }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if not is_public %}
+            <div class="track-actions">
+                {% if parcel.paymentStatus == 'Pending' %}
+                <a href="{{ url_for('payment', tracking_id=parcel.trackingID) }}" class="btn btn-accent">💳 Pay Now</a>
+                {% endif %}
+                <a href="{{ url_for('qr_page', tracking_id=parcel.trackingID) }}" class="btn btn-primary">📱 QR Code</a>
+                <a href="{{ url_for('risk_score', tracking_id=parcel.trackingID) }}" class="btn btn-outline">🛡️ Risk Score</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Timeline -->
+        <div class="track-card">
+            <div class="track-card-header">
+                <h2>📋 Status Timeline</h2>
+            </div>
+            <div class="timeline">
+                {% if timeline %}
+                    {% for entry in timeline %}
+                    <div class="timeline-item {% if loop.first %}timeline-active{% endif %}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-status">{{ entry.status }}</div>
+                            <div class="timeline-meta">
+                                <span class="timeline-location">📍 {{ entry.location }}</span>
+                                <span class="timeline-date">{{ entry.date }} {{ entry.time }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty-state">No timeline entries yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

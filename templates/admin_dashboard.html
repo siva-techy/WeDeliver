@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — WeDeliver{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="welcome-bar" style="border-left-color: #F59E0B;">
+        <h2>🏢 Admin Dashboard</h2>
+        <p>Operations overview, agent performance, and pickup management.</p>
+    </div>
+
+    {% if fraud_count > 0 %}
+    <div class="alert-strip alert-strip-danger">
+        <span class="alert-strip-icon">🚨</span>
+        <span><strong>{{ fraud_count }}</strong> fraud alert{{ 's' if fraud_count > 1 }} detected.
+              <a href="{{ url_for('fraud_alerts') }}">View Alerts →</a></span>
+    </div>
+    {% endif %}
+
+    {% if pending_pickups > 0 %}
+    <div class="alert-strip">
+        <span class="alert-strip-icon">📥</span>
+        <span><strong>{{ pending_pickups }}</strong> pickup{{ 's' if pending_pickups > 1 }} awaiting agent assignment.
+              <a href="{{ url_for('staff_pickups') }}">Manage Pickups →</a></span>
+    </div>
+    {% endif %}
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon">📦</div>
+            <div class="kpi-value">{{ stats.get('TOTAL', '0') }}</div>
+            <div class="kpi-label">Total Parcels</div>
+        </div>
+        <div class="kpi-card kpi-success">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-value">{{ stats.get('DELIVERED', '0') }}</div>
+            <div class="kpi-label">Delivered</div>
+        </div>
+        <div class="kpi-card kpi-warning">
+            <div class="kpi-icon">⏳</div>
+            <div class="kpi-value">{{ stats.get('PENDING', '0') }}</div>
+            <div class="kpi-label">In Transit</div>
+        </div>
+        <div class="kpi-card kpi-danger">
+            <div class="kpi-icon">❌</div>
+            <div class="kpi-value">{{ stats.get('FAILED', '0') }}</div>
+            <div class="kpi-label">Failed</div>
+        </div>
+        <div class="kpi-card kpi-accent">
+            <div class="kpi-icon">⚠️</div>
+            <div class="kpi-value">{{ stats.get('HIGH_RISK', '0') }}</div>
+            <div class="kpi-label">High Risk</div>
+        </div>
+        <div class="kpi-card kpi-info">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-value">{{ agents|length }}</div>
+            <div class="kpi-label">Active Agents</div>
+        </div>
+    </div>
+
+    <!-- Dashboard Panels -->
+    <div class="dashboard-grid">
+        <!-- Left: Agent Performance -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3>🏍️ Agent Performance</h3>
+                <span class="status-badge status-transit">{{ agents|length }} Agents</span>
+            </div>
+            <div class="panel-body">
+                {% if agents %}
+                <table class="data-table" id="agent-perf-table">
+                    <thead>
+                        <tr>
+                            <th>Agent</th>
+                            <th>Hub</th>
+                            <th>Deliveries</th>
+                            <th>Performance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in agents %}
+                        <tr>
+                            <td>
+                                <strong>{{ a.name }}</strong>
+                                <br><small style="color: var(--text-light);">{{ a.agentID }}</small>
+                            </td>
+                            <td>{{ a.hub }}</td>
+                            <td><strong>{{ a.deliveries }}</strong></td>
+                            <td>
+                                <div class="perf-bar">
+                                    <div class="perf-bar-bg">
+                                        <div class="perf-bar-fill" style="width: {{ [a.deliveries|int * 10, 100]|min }}%;"></div>
+                                    </div>
+                                    <span style="font-size: .75rem; color: var(--text-light);">{{ a.deliveries }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color: var(--text-light);">No agents registered yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right: Quick Actions -->
+        <div class="panel">
+            <div class="panel-header">
+                <h3>⚡ Quick Actions</h3>
+            </div>
+            <div class="panel-body" style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="{{ url_for('add_parcel') }}" class="action-card" id="action-book" style="padding: 14px;">
+                    <span class="action-icon">➕</span>
+                    <span class="action-title">Book Parcel</span>
+                </a>
+                <a href="{{ url_for('staff_pickups') }}" class="action-card" id="action-pickups" style="padding: 14px;">
+                    <span class="action-icon">📥</span>
+                    <span class="action-title">Manage Pickups</span>
+                </a>
+                <a href="{{ url_for('dispatch') }}" class="action-card" id="action-dispatch" style="padding: 14px;">
+                    <span class="action-icon">🚚</span>
+                    <span class="action-title">Dispatch Queue</span>
+                </a>
+                <a href="{{ url_for('hubs') }}" class="action-card" id="action-hubs" style="padding: 14px;">
+                    <span class="action-icon">🏢</span>
+                    <span class="action-title">Hub Management</span>
+                </a>
+                <a href="{{ url_for('analytics') }}" class="action-card" id="action-analytics" style="padding: 14px;">
+                    <span class="action-icon">📊</span>
+                    <span class="action-title">Analytics</span>
+                </a>
+                <a href="{{ url_for('fraud_alerts') }}" class="action-card" id="action-fraud" style="padding: 14px;">
+                    <span class="action-icon">🛡️</span>
+                    <span class="action-title">Fraud Alerts</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

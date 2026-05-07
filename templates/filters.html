@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Filter Parcels{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🔍 Filter & Search</h1>
+        <p>Search parcels by location, date, or both.</p>
+    </div>
+
+    <div class="filter-forms">
+        <div class="form-card">
+            <h3>📍 Filter by Location</h3>
+            <form method="POST" action="{{ url_for('filter_location') }}" class="inline-form">
+                <input type="text" name="location" class="form-input" placeholder="City or office name" required>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+        <div class="form-card">
+            <h3>📅 Filter by Date</h3>
+            <form method="POST" action="{{ url_for('filter_date') }}" class="inline-form">
+                <input type="date" name="date" class="form-input" required>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+        <div class="form-card">
+            <h3>📍📅 Filter by Location + Date</h3>
+            <form method="POST" action="{{ url_for('filter_location_date') }}" class="inline-form">
+                <input type="text" name="location" class="form-input" placeholder="City or office" required>
+                <input type="date" name="date" class="form-input" required>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+    </div>
+
+    {% if results is not none %}
+    <div class="table-card">
+        <div class="table-header">
+            <h2>Results: {{ filter_type }} — "{{ filter_value }}" ({{ count }} found)</h2>
+        </div>
+        {% if results %}
+        <div class="table-responsive">
+            <table class="data-table" id="filter-results-table">
+                <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Sender</th>
+                        <th>Receiver</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Status</th>
+                        <th>Booked</th>
+                        <th>Priority</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in results %}
+                    <tr>
+                        <td><a href="{{ url_for('track_result', tracking_id=p.trackingID) }}" class="table-link">{{ p.trackingID }}</a></td>
+                        <td>{{ p.senderName }}</td>
+                        <td>{{ p.receiverName }}</td>
+                        <td>{{ p.sourceOffice }}</td>
+                        <td>{{ p.destinationOffice }}</td>
+                        <td><span class="badge badge-status badge-{{ p.status | replace(' ', '-') | lower }}">{{ p.status }}</span></td>
+                        <td>{{ p.bookingDate }}</td>
+                        <td>{{ p.priority }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">🔍</span>
+            <p>No parcels found matching your criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
